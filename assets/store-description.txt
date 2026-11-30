@@ -31,6 +31,7 @@ On Instinct watches the current phase is drawn as an icon inside the sub-display
 SETTINGS
 Long-press MENU when no session is recording to open Settings:
   - Vibration: turn haptic feedback on or off (also respects the watch's system vibration setting).
+  - Touch (touch-screen watches only): enable or disable touch controls on the main dashboard (Off by default so water drops or skin brushes cannot pause a session).
   - About: app version and a QR code linking to the source repository.
 
 WATCH SOUNDS NOTE

@@ -61,6 +61,9 @@ when no session is recording to open the **Settings** menu:
 
 - **Vibration** — turn haptic feedback on or off (persisted across sessions;
   also respects the watch's system vibration setting).
+- **Touch** *(touch-screen watches only)* — enable or disable touch controls
+  on the main dashboard (**Off** by default so water drops or skin brushes
+  cannot pause a session; persisted across sessions).
 - **About** — shows the app version and a QR code linking to the source
   repository.
 

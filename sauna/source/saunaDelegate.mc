@@ -1,10 +1,15 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
-// Button handling (Fenix / Epix layout):
+// Button & touch handling (Fenix / Epix layout):
 //   START (top-right)    -> start; while active, pause and open the finish menu
 //   BACK  (bottom-right) -> switch phase while recording; resume from pause; exit when idle
 //   MENU  (long-press)   -> open the finish menu while recording, or Settings when idle
+//
+// Touch on the main dashboard is ignored by default (so water drops or skin
+// brushes cannot pause a session) and can be enabled via Settings -> Touch on
+// touch-screen watches.
 class saunaDelegate extends WatchUi.BehaviorDelegate {
     private var _activity as SaunaActivity;
 
@@ -13,7 +18,55 @@ class saunaDelegate extends WatchUi.BehaviorDelegate {
         _activity = activity;
     }
 
+    // Return false so KEY_ENTER / taps fall through to onKey() / onTap().
     public function onSelect() as Boolean {
+        return false;
+    }
+
+    // Return false so KEY_ESC / right-swipes fall through to onKey() / onSwipe().
+    public function onBack() as Boolean {
+        return false;
+    }
+
+    public function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
+        var key = keyEvent.getKey();
+        if (key == WatchUi.KEY_ENTER) {
+            return handleSelect();
+        }
+        if (key == WatchUi.KEY_ESC) {
+            return handleBack();
+        }
+        return false;
+    }
+
+    public function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
+        if (_activity.isTouchEnabled()) {
+            return handleSelect();
+        }
+        return true;
+    }
+
+    public function onSwipe(swipeEvent as WatchUi.SwipeEvent) as Boolean {
+        if (_activity.isTouchEnabled() && swipeEvent.getDirection() == WatchUi.SWIPE_RIGHT) {
+            return handleBack();
+        }
+        return true;
+    }
+
+    public function onHold(clickEvent as WatchUi.ClickEvent) as Boolean {
+        return true;
+    }
+
+    public function onMenu() as Boolean {
+        if (_activity.isActive()) {
+            openFinishMenu();
+        } else {
+            openSettingsMenu();
+        }
+        return true;
+    }
+
+    private function handleSelect() as Boolean {
         if (_activity.isActive()) {
             openFinishMenu(); // pauses, then offers Resume / Save / Discard
         } else {
@@ -24,7 +77,7 @@ class saunaDelegate extends WatchUi.BehaviorDelegate {
     }
 
     // BACK: contextual — switch phase while running, resume from pause, exit when idle.
-    public function onBack() as Boolean {
+    private function handleBack() as Boolean {
         var state = _activity.getState();
         if (state == STATE_RUNNING) {
             _activity.switchPhase();
@@ -37,15 +90,6 @@ class saunaDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
         return false; // STOPPED -> let the system exit the app
-    }
-
-    public function onMenu() as Boolean {
-        if (_activity.isActive()) {
-            openFinishMenu();
-        } else {
-            openSettingsMenu();
-        }
-        return true;
     }
 
     private function openFinishMenu() as Void {
@@ -73,6 +117,16 @@ class saunaDelegate extends WatchUi.BehaviorDelegate {
             _activity.isVibrateEnabled(),
             null
         ));
+        if (System.getDeviceSettings().isTouchScreen) {
+            var touch = WatchUi.loadResource(Rez.Strings.TouchItem) as String;
+            menu.addItem(new WatchUi.ToggleMenuItem(
+                touch,
+                { :enabled => onLabel, :disabled => offLabel },
+                :touch,
+                _activity.isTouchEnabled(),
+                null
+            ));
+        }
         menu.addItem(new WatchUi.MenuItem(about, null, :about, null));
         WatchUi.pushView(menu, new SettingsMenuDelegate(_activity), WatchUi.SLIDE_UP);
     }

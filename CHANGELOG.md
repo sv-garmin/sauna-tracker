@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 [semantic versioning](https://semver.org/) — bump `version` in
 `sauna/manifest.xml` to match every release.
 
+## [1.4.0] — 2026-11-29
+
+### Added
+- **Settings → Touch** toggle (shown on touch-screen watches only) to enable
+  or disable touch controls on the main dashboard (persisted across sessions).
+
+### Changed
+- Touch input on the main dashboard is now **disabled by default** so water
+  drops or accidental brushes against skin cannot pause a session or open the
+  finish menu; physical START / BACK / MENU buttons always remain active.
+
 ## [1.3.0] — 2026-11-24
 
 ### Added

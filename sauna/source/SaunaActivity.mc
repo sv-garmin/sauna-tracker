@@ -36,6 +36,7 @@ class SaunaActivity {
     private var _sampleTimer as Timer.Timer?;
     private var _currentTempC as Float?;
     private var _vibrateEnabled as Boolean;
+    private var _touchEnabled as Boolean;
 
     public function initialize() {
         _session = null;
@@ -48,6 +49,7 @@ class SaunaActivity {
         _sampleTimer = null;
         _currentTempC = null;
         _vibrateEnabled = loadVibrateSetting();
+        _touchEnabled = loadTouchSetting();
 
         enableSensors();
         refreshTemperature();
@@ -106,6 +108,15 @@ class SaunaActivity {
     public function setVibrateEnabled(enabled as Boolean) as Void {
         _vibrateEnabled = enabled;
         Storage.setValue("vibrate", enabled);
+    }
+
+    public function isTouchEnabled() as Boolean {
+        return _touchEnabled;
+    }
+
+    public function setTouchEnabled(enabled as Boolean) as Void {
+        _touchEnabled = enabled;
+        Storage.setValue("touch", enabled);
     }
 
     // Start a brand-new session, or resume a paused one.
@@ -286,6 +297,14 @@ class SaunaActivity {
             return stored;
         }
         return true;
+    }
+
+    private function loadTouchSetting() as Boolean {
+        var stored = Storage.getValue("touch");
+        if (stored instanceof Boolean) {
+            return stored;
+        }
+        return false;
     }
 
     private function vibe(intensity as Number, durationMs as Number) as Void {
